@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UBERPORÃ - Tabaporã-MT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg0: #070a14;
+            --bg1: #0b1020;
+            --p1: #ff4fd8;
+            --p2: #7a4dff;
+            --p3: #3aa0ff;
+            --card: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.14);
+            --text: rgba(255,255,255,0.92);
+            --muted: rgba(255,255,255,0.72);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(1200px 420px at 50% -10%, rgba(122,77,255,0.35), rgba(7,10,20,0)) , linear-gradient(135deg, var(--bg0), var(--bg1));
+            min-height: 100vh;
+            color: var(--text);
+        }
+        .container { max-width: 980px; margin: 0 auto; min-height: 100vh; display:flex; flex-direction:column; align-items:center; }
+        .header { width:100%; padding: 18px 18px 10px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 12px; text-align:center; }
+        .brand { display:flex; align-items:center; justify-content:center; gap:12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+        .brand-badge { width: 48px; height: 48px; border-radius: 12px; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); overflow:hidden; }
+        .brand-badge img { width: 78px; height: auto; display:block; }
+        .actions { display:flex; gap:10px; align-items:center; justify-content:center; }
+        .btn { border: 0; border-radius: 10px; padding: 10px 12px; font-weight: 600; cursor: pointer; }
+        .btn-small { padding: 6px 8px; border-radius: 8px; font-size: 12px; }
+        .btn-secondary { background: rgba(255,255,255,0.10); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+        .btn-primary { background: linear-gradient(135deg, var(--p1), var(--p2), var(--p3)); color:#0b1020; }
+        .content { width:100%; padding: 14px 18px 18px 18px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+        .grid { width:100%; display:grid; grid-template-columns: 1fr; gap: 14px; justify-items:center; }
+        .card { border: 1px solid var(--border); border-radius: 16px; padding: 16px; background: var(--card); box-shadow: 0 14px 26px rgba(0,0,0,0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); text-align:center; }
+        .card h2 { font-size: 16px; margin-bottom: 6px; color: var(--text); }
+        .card p { color: var(--muted); font-size: 13px; line-height: 1.35; }
+        .card .row { display:flex; gap:10px; margin-top: 12px; justify-content:center; }
+        .card .row .btn { flex:1; }
+        .card-main { padding: 22px; border-color: #e6e6e6; }
+        .card-main h2 { font-size: 22px; }
+        .card-main p { font-size: 14px; line-height: 1.45; }
+        .card-main .btn { padding: 14px 14px; border-radius: 12px; font-size: 16px; }
+        .mini-area { display:flex; gap:12px; align-items:stretch; justify-content:center; width:100%; }
+        .card-mini { width:100%; max-width:260px; }
+        .card-mini { padding: 10px 12px; box-shadow: none; border-style: dashed; background: rgba(255,255,255,0.04); }
+        .card-mini h2 { font-size: 13px; margin-bottom: 4px; }
+        .card-mini p { font-size: 11px; line-height: 1.3; }
+        .card-mini .row { margin-top: 8px; }
+        .card-mini .btn { padding: 8px 10px; border-radius: 10px; font-size: 12px; }
+        .login { display:none; margin-top: 10px; text-align:center; }
+        .login.active { display:block; }
+        .field { margin-top: 10px; text-align:left; }
+        .field label { display:block; font-size: 12px; color:#666; margin-bottom: 6px; }
+        .field label { color: var(--muted); }
+        .field input { width:100%; padding: 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; font-size: 14px; background: rgba(7,10,20,0.55); color: var(--text); }
+        .field input::placeholder { color: rgba(255,255,255,0.45); }
+        .frame-wrap { margin-top: 14px; display:none; width:100%; }
+        .frame-wrap.active { display:block; }
+        iframe { width: 100%; height: min(78vh, 860px); border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; background: rgba(255,255,255,0.02); box-shadow: 0 18px 34px rgba(0,0,0,0.45); }
+        .footer { width:100%; margin-top:auto; color: rgba(255,255,255,0.75); padding: 16px; text-align:center; font-size: 12px; }
+        .hint { color:#666; font-size: 12px; margin-top: 10px; }
+        .hint-small { font-size: 11px; opacity: 0.85; }
+        @media (max-width: 520px) {
+            .mini-area { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand">
+                <div class="brand-badge"><img src="/assets/logo-car.svg" alt="UBERPORÃ"></div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-secondary btn-small" onclick="configurarServidor()">Servidor</button>
+                <button class="btn btn-secondary btn-small" onclick="abrirAdmin()">ADM</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="grid" style="width:100%; max-width:720px;">
+                <div class="card card-main">
+                    <h2>👤 Passageiro</h2>
+                    <p>Solicitar corrida, escolher destino no mapa (clique no mapa) e acompanhar o motorista em tempo real.</p>
+                    <div class="row">
+                        <button class="btn btn-primary" onclick="abrirTela('passageiro')">Abrir</button>
+                    </div>
+                </div>
+                <div class="mini-area">
+                    <div class="card card-mini">
+                        <h2>🚗 Motorista</h2>
+                        <p>Aceitar corrida e enviar GPS.</p>
+                        <div class="row">
+                            <button class="btn btn-primary" onclick="abrirTela('motorista')">Abrir</button>
+                        </div>
+                    </div>
+                    <div class="card card-mini">
+                        <h2>📊 Admin</h2>
+                        <p>Painel de menu e cadastros.</p>
+                        <div class="row">
+                            <button class="btn btn-primary" onclick="abrirAdmin()">Entrar</button>
+                        </div>
+                        <div class="login" id="adminLogin">
+                            <div class="field">
+                                <label>Usuário</label>
+                                <input id="admUser" placeholder="Admin" />
+                            </div>
+                            <div class="field">
+                                <label>Senha</label>
+                                <input id="admPass" type="password" placeholder="99232326" />
+                            </div>
+                            <div class="row" style="margin-top:12px;">
+                                <button class="btn btn-primary" onclick="entrarAdmin()">Acessar Painel</button>
+                            </div>
+                            <div class="hint hint-small">O painel abre dentro do site.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="frame-wrap" id="frameWrap">
+                <iframe id="appFrame" title="UBERPORÃ"></iframe>
+            </div>
+        </div>
+
+        <div class="footer">UBERPORÃ - Tabaporã-MT</div>
+    </div>
+
+    <script>
+        function getBaseUrl() {
+            const saved = localStorage.getItem('CORRIDAUBER_BASE_URL');
+            if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
+            if (location && location.origin && location.origin !== 'null') return location.origin;
+            return 'http://SEU_IP:3002';
+        }
+
+        function configurarServidor() {
+            const atual = localStorage.getItem('CORRIDAUBER_BASE_URL') || '';
+            const novo = prompt('URL do servidor (ex: http://192.168.0.50:3002)', atual || 'http://');
+            if (!novo) return;
+            localStorage.setItem('CORRIDAUBER_BASE_URL', novo.trim().replace(/\/+$/, ''));
+            location.reload();
+        }
+
+        function mostrarFrame(url) {
+            const wrap = document.getElementById('frameWrap');
+            const frame = document.getElementById('appFrame');
+            frame.src = url;
+            wrap.classList.add('active');
+            wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function abrirTela(tipo) {
+            const base = getBaseUrl();
+            if (tipo === 'passageiro') return mostrarFrame(`${base}/index.html`);
+            if (tipo === 'motorista') return mostrarFrame(`${base}/motorista.html`);
+        }
+
+        function abrirAdmin() {
+            document.getElementById('adminLogin').classList.add('active');
+            document.getElementById('admUser').value = 'Admin';
+            document.getElementById('admUser').focus();
+        }
+
+        async function entrarAdmin() {
+            const base = getBaseUrl();
+            const user = (document.getElementById('admUser').value || '').trim();
+            const pass = document.getElementById('admPass').value || '';
+            if (!user || !pass) return alert('Preencha usuário e senha');
+
+            try {
+                const res = await fetch(`${base}/api/admin/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, senha: pass })
+                });
+                const data = await res.json();
+                if (!res.ok) return alert(data.erro || 'Login inválido');
+                localStorage.setItem('CORRIDAUBER_ADMIN_OK', '1');
+                mostrarFrame(`${base}/admin.html`);
+            } catch (e) {
+                alert('Erro de conexão com o servidor');
+            }
+        }
+    </script>
+</body>
+</html>

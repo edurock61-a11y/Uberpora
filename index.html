@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>UBERPORÃ - Tabaporã</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg0: #070a14;
+            --bg1: #0b1020;
+            --p1: #ff4fd8;
+            --p2: #7a4dff;
+            --p3: #3aa0ff;
+            --card: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.14);
+            --text: rgba(255,255,255,0.92);
+            --muted: rgba(255,255,255,0.72);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(900px 380px at 50% -10%, rgba(122,77,255,0.35), rgba(7,10,20,0)) , linear-gradient(135deg, var(--bg0), var(--bg1));
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .header {
+            background: linear-gradient(135deg, rgba(255,79,216,0.22), rgba(122,77,255,0.20), rgba(58,160,255,0.18));
+            color: var(--text);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 14px 26px rgba(0,0,0,0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .header-logo-small {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+
+        .logo-l-small {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .logo-l-small img { width: 54px; height: auto; display:block; }
+
+        .footer-laura {
+            color: rgba(255,255,255,0.75);
+            padding: 10px;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 1px;
+            width: 100%;
+        }
+
+        .header h1 {
+            font-size: 18px;
+        }
+
+        .header button {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: calc(100vh - 60px);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(7,10,20,0.55);
+            color: var(--text);
+        }
+        .form-group input::placeholder { color: rgba(255,255,255,0.45); }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--p1), var(--p2), var(--p3));
+            color: #0b1020;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-success {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .tab.active {
+            color: #1a1a2e;
+            border-bottom: 2px solid #1a1a2e;
+        }
+
+        #map {
+            height: 300px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        #trackingMap {
+            height: 350px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .info-card {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .info-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-card p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a2e;
+        }
+
+        .ride-card {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #1a1a2e;
+        }
+
+        .ride-card.aguardando {
+            border-left-color: #f59e0b;
+        }
+
+        .ride-card.aceita, .ride-card.em_andamento {
+            border-left-color: #22c55e;
+        }
+
+        .ride-card.concluida {
+            border-left-color: #3b82f6;
+        }
+
+        .ride-card.cancelada {
+            border-left-color: #ef4444;
+        }
+
+        .ride-card .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status.aguardando { background: #fef3c7; color: #d97706; }
+        .status.aceita { background: #dcfce7; color: #16a34a; }
+        .status.em_andamento { background: #dbeafe; color: #2563eb; }
+        .status.concluida { background: #e0e7ff; color: #4f46e5; }
+        .status.cancelada { background: #fee2e2; color: #dc2626; }
+
+        .ride-details {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .ride-details div {
+            margin-bottom: 5px;
+        }
+
+        .motorista-info {
+            background: #1a1a2e;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .motorista-info h4 {
+            margin-bottom: 10px;
+        }
+
+        .motorista-info p {
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .pix-code {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .pix-code .code {
+            font-family: monospace;
+            font-size: 12px;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            word-break: break-all;
+            margin-top: 10px;
+        }
+
+        .rating-section {
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .stars {
+            font-size: 30px;
+            cursor: pointer;
+        }
+
+        .star {
+            color: #ddd;
+        }
+
+        .star.active {
+            color: #fbbf24;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1000;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { bottom: -50px; opacity: 0; }
+            to { bottom: 20px; opacity: 1; }
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .menu-item {
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: scale(1.02);
+        }
+
+        .menu-item .icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .menu-item h3 {
+            font-size: 14px;
+            color: #1a1a2e;
+        }
+
+        .elegant-divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .elegant-divider::before,
+        .elegant-divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .elegant-divider::before { left: 0; }
+        .elegant-divider::after { right: 0; }
+
+        .elegant-divider span {
+            background: #fff;
+            padding: 0 15px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .link {
+            color: #1a1a2e;
+            text-align: center;
+            display: block;
+            margin-top: 15px;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .success-icon {
+            font-size: 60px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .tracking-container {
+            position: relative;
+        }
+
+        .driver-distance {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(26, 26, 46, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            z-index: 1000;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .driver-distance strong {
+            color: #22c55e;
+        }
+
+        .gps-button {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .gps-status {
+            font-size: 12px;
+            color: #22c55e;
+            margin-bottom: 10px;
+        }
+
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo-small">
+                <div class="logo-l-small"><img src="/assets/logo-car.svg" alt="UBERPORÃ"></div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button onclick="configurarServidor()" id="configBtn">Servidor</button>
+                <button onclick="logout()" id="logoutBtn" style="display:none;">Sair</button>
+            </div>
+        </div>
+
+        <div id="loginScreen" class="screen active">
+            <div style="text-align:center; margin-bottom:30px; padding-top:20px;">
+                <h2 style="font-size:24px; color:#1a1a2e;">Bem-vindo!</h2>
+                <p style="color:#666; margin-top:5px;">Tabaporã - MT</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('login')">Entrar</button>
+                <button class="tab" onclick="showTab('cadastro')">Cadastrar</button>
+            </div>
+
+            <div id="loginTab">
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" id="loginTelefone" placeholder="(xx) xxxxx-xxxx">
+                </div>
+                <button class="btn btn-primary" onclick="loginPassageiro()">Entrar</button>
+            </div>
+
+            <div id="cadastroTab" style="display:none;">
+                <div class="form-group">
+                    <label>Nome completo</label>
+                    <input type="text" id="cadNome" placeholder="Seu nome">
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel" id="cadTelefone" placeholder="(xx) xxxxx-xxxx">
+                </div>
+                <div class="form-group">
+                    <label>Email (opcional)</label>
+                    <input type="email" id="cadEmail" placeholder="seu@email.com">
+                </div>
+                <div class="form-group">
+                    <label>CPF (opcional)</label>
+                    <input type="text" id="cadCpf" placeholder="xxx.xxx.xxx-xx">
+                </div>
+                <button class="btn btn-primary" onclick="cadastrarPassageiro()">Cadastrar</button>
+            </div>
+        </div>
+
+        <div id="homeScreen" class="screen">
+            <div style="text-align:center; margin-bottom:20px;">
+                <p style="color:#666; font-size:14px;">Olá, <strong id="userName">Passageiro</strong></p>
+                <p style="color:#22c55e; font-size:12px;">⭐ Sua avaliação: <span id="userRating">5.0</span></p>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-item" onclick="showScreen('solicitarScreen')">
+                    <div class="icon">🚗</div>
+                    <h3>Solicitar Corrida</h3>
+                </div>
+                <div class="menu-item" onclick="showScreen('historicoScreen')">
+                    <div class="icon">📋</div>
+                    <h3>Histórico</h3>
+                </div>
+                <div class="menu-item" onclick="showScreen('corridaAtivaScreen')">
+                    <div class="icon">🔍</div>
+                    <h3>Corrida Ativa</h3>
+                </div>
+                <div class="menu-item" onclick="logout()">
+                    <div class="icon">🚪</div>
+                    <h3>Sair</h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="solicitarScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-bottom:15px;">← Voltar</button>
+
+            <h2 style="margin-bottom:15px;">Solicitar Corrida</h2>
+
+            <div class="gps-status" id="gpsStatus">
+                <span class="pulse-animation">📡</span> Buscando sua localização...
+            </div>
+
+            <button class="gps-button" onclick="obterLocalizacaoGPS()">
+                📍 Usar Minha Localização
+            </button>
+
+            <div id="map"></div>
+
+            <div class="form-group">
+                <label>Endereço de Origem</label>
+                <input type="text" id="origemEndereco" placeholder="Sua localização atual" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Endereço de Destino</label>
+                <input type="text" id="destinoEndereco" placeholder="Digite o destino">
+            </div>
+            <div style="display:flex; gap:10px; margin-bottom:10px;">
+                <button class="btn btn-secondary" onclick="buscarDestino()" id="btnBuscarDestino" style="margin-bottom:0;">
+                    🔎 Procurar no mapa
+                </button>
+                <button class="btn btn-secondary" onclick="selecionarDestinoManual()" id="btnSelecionarDestino" style="margin-bottom:0;">
+                    📍 Selecionar no mapa
+                </button>
+            </div>
+
+            <div class="info-card">
+                <h3>Distância</h3>
+                <p id="distancia">0 km</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Tempo estimado</h3>
+                <p id="tempo">0 min</p>
+            </div>
+
+            <div class="info-card" style="background:#1a1a2e; color:white;">
+                <h3 style="color:rgba(255,255,255,0.7);">Valor da corrida</h3>
+                <p style="font-size:28px;" id="valorCorrida">R$ 0,00</p>
+            </div>
+
+            <div class="form-group">
+                <label>Forma de pagamento</label>
+                <select id="formaPagamento" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; font-size:16px;">
+                    <option value="pix">PIX</option>
+                    <option value="dinheiro">Dinheiro</option>
+                </select>
+            </div>
+
+            <button class="btn btn-success" onclick="solicitarCorrida()" id="btnSolicitar" disabled>
+                Solicitar Corrida
+            </button>
+        </div>
+
+        <div id="trackingScreen" class="screen">
+            <div class="tracking-container">
+                <div class="driver-distance" id="driverDistance">
+                    📍 Aguardando motorista...
+                </div>
+                <div id="trackingMap"></div>
+            </div>
+
+            <div id="motoristaAceito" style="display:none;">
+                <div class="motorista-info">
+                    <h4>🚗 Motorista a caminho!</h4>
+                    <p><strong id="motoristaNome"></strong></p>
+                    <p>⭐ <span id="motoristaRating"></span></p>
+                    <p>🚙 <span id="motoristaVeiculo"></span></p>
+                    <p>📋 <span id="motoristaPlaca"></span></p>
+                    <p>📱 <span id="motoristaTelefone"></span></p>
+                </div>
+
+                <div class="info-card" style="margin-top:15px;">
+                    <h3>📍 Trajeto</h3>
+                    <p style="font-size:14px;">Origem: <span id="trackOrigem"></span></p>
+                    <p style="font-size:14px;">Destino: <span id="trackDestino"></span></p>
+                </div>
+
+                <button class="btn btn-danger" onclick="cancelarCorrida()" style="margin-top:15px;">Cancelar Corrida</button>
+            </div>
+
+            <div id="corridaIniciada" style="display:none;">
+                <div style="background:#22c55e; color:white; padding:15px; border-radius:8px; text-align:center; margin-bottom:15px;">
+                    <h3>🚗 Corrida em Andamento</h3>
+                    <p style="margin-top:5px;">Motorista a caminho do destino</p>
+                </div>
+
+                <div class="motorista-info">
+                    <h4>Seu Motorista</h4>
+                    <p><strong id="meMotoristaNome"></strong></p>
+                    <p>🚙 <span id="meMotoristaVeiculo"></span></p>
+                    <p>📋 <span id="meMotoristaPlaca"></span></p>
+                </div>
+
+                <button class="btn btn-success" onclick="finalizarCorrida()" style="margin-top:15px;">Finalizar Corrida</button>
+            </div>
+        </div>
+
+        <div id="historicoScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-bottom:15px;">← Voltar</button>
+
+            <h2 style="margin-bottom:15px;">Histórico de Corridas</h2>
+
+            <div id="historicoList"></div>
+        </div>
+
+        <div id="corridaAtivaScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-bottom:15px;">← Voltar</button>
+
+            <h2 style="margin-bottom:15px;">Corrida Ativa</h2>
+
+            <div id="corridaAtivaContent">
+                <div class="loading">Verificando corridas ativas...</div>
+            </div>
+        </div>
+
+        <div id="pagamentoScreen" class="screen">
+            <div style="text-align:center;">
+                <div class="success-icon">✅</div>
+                <h2>Corrida Concluída!</h2>
+
+                <div class="info-card" style="margin-top:20px; text-align:left;">
+                    <p>💰 <strong>Valor:</strong> <span id="finalValor"></span></p>
+                    <p>📋 <strong>Pagamento:</strong> <span id="finalPagamento"></span></p>
+                </div>
+
+                <div id="pixSection" style="display:none;">
+                    <div class="pix-code">
+                        <h3>Código PIX</h3>
+                        <p style="color:#666; font-size:12px;">Copie o código abaixo para pagar</p>
+                        <p style="color:#666; font-size:12px; margin-top:10px;" id="pixTimer"></p>
+                        <div class="code" id="pixCode"></div>
+                        <button class="btn btn-secondary" style="margin-top:12px;" id="btnRenovarPix" onclick="renovarCodigoPix()" disabled>Renovar código</button>
+                    </div>
+                </div>
+
+                <div class="rating-section">
+                    <h3>Avalie sua corrida</h3>
+                    <div class="stars" id="starsRating">
+                        <span class="star" onclick="setRating(1)">★</span>
+                        <span class="star" onclick="setRating(2)">★</span>
+                        <span class="star" onclick="setRating(3)">★</span>
+                        <span class="star" onclick="setRating(4)">★</span>
+                        <span class="star" onclick="setRating(5)">★</span>
+                    </div>
+                    <p style="margin-top:10px; color:#666;" id="ratingText">Toque para avaliar</p>
+                </div>
+
+                <button class="btn btn-primary" onclick="avaliarEContinuar()" style="margin-top:20px;">Confirmar e Voltar</button>
+            </div>
+        </div>
+        
+        <div class="footer-laura">
+            UBERPORÃ - Tabaporã-MT
+        </div>
+    </div>
+
+    <script>
+        function getBaseUrl() {
+            const saved = localStorage.getItem('CORRIDAUBER_BASE_URL');
+            if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
+            if (location && location.origin && location.origin !== 'null') return location.origin;
+            return 'http://SEU_IP:3002';
+        }
+
+        function configurarServidor() {
+            const atual = localStorage.getItem('CORRIDAUBER_BASE_URL') || '';
+            const novo = prompt('URL do servidor (ex: http://192.168.0.50:3002)', atual || 'http://');
+            if (!novo) return;
+            localStorage.setItem('CORRIDAUBER_BASE_URL', novo.trim().replace(/\/+$/, ''));
+            location.reload();
+        }
+
+        const API_URL = getBaseUrl();
+        let passageiro = null;
+        let map = null;
+        let trackingMap = null;
+        let originMarker = null;
+        let destMarker = null;
+        let driverMarker = null;
+        let routeLine = null;
+        let originLat = -11.5257;
+        let originLng = -56.7619;
+        let destLat = null;
+        let destLng = null;
+        let currentCorridaId = null;
+        let selectedRating = 0;
+        let currentPagamentoId = null;
+        let pixTimerInterval = null;
+        let pixAutoRenewTried = false;
+        let eventSource = null;
+        let trackingInterval = null;
+        let originAddress = '';
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('loginTab').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('cadastroTab').style.display = tab === 'cadastro' ? 'block' : 'none';
+            if (tab === 'login') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+            }
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            if (screenId === 'solicitarScreen' && !map) {
+                setTimeout(initMap, 100);
+            }
+
+            if (screenId === 'trackingScreen' && !trackingMap) {
+                setTimeout(initTrackingMap, 100);
+            }
+
+            if (screenId === 'corridaAtivaScreen') {
+                verificarCorridaAtiva();
+            }
+
+            if (screenId === 'historicoScreen') {
+                carregarHistorico();
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function formatarTempo(segundos) {
+            const s = Math.max(0, Math.floor(segundos));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${m.toString().padStart(2, '0')}:${r.toString().padStart(2, '0')}`;
+        }
+
+        function iniciarTimerPix(expiraEmIso) {
+            if (pixTimerInterval) {
+                clearInterval(pixTimerInterval);
+                pixTimerInterval = null;
+            }
+            pixAutoRenewTried = false;
+
+            const btn = document.getElementById('btnRenovarPix');
+            const timerEl = document.getElementById('pixTimer');
+
+            if (!expiraEmIso) {
+                timerEl.textContent = '';
+                btn.disabled = false;
+                return;
+            }
+
+            const expiraEmMs = Date.parse(expiraEmIso);
+            if (!Number.isFinite(expiraEmMs)) {
+                timerEl.textContent = '';
+                btn.disabled = false;
+                return;
+            }
+
+            const tick = async () => {
+                const agora = Date.now();
+                const restante = Math.max(0, Math.floor((expiraEmMs - agora) / 1000));
+                timerEl.textContent = `Válido por: ${formatarTempo(restante)}`;
+                btn.disabled = restante > 0;
+
+                if (restante === 0) {
+                    timerEl.textContent = 'Código expirou. Gerando um novo...';
+                    if (!pixAutoRenewTried && currentPagamentoId) {
+                        pixAutoRenewTried = true;
+                        await renovarCodigoPix();
+                    }
+                }
+            };
+
+            tick();
+            pixTimerInterval = setInterval(tick, 1000);
+        }
+
+        async function renovarCodigoPix() {
+            if (!currentPagamentoId) {
+                showToast('Pagamento não encontrado');
+                return;
+            }
+
+            const btn = document.getElementById('btnRenovarPix');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/api/pagamentos/${currentPagamentoId}/renovar`, { method: 'PUT' });
+                const data = await res.json();
+                if (!res.ok) {
+                    showToast(data.erro || 'Erro ao renovar PIX');
+                    btn.disabled = false;
+                    return;
+                }
+
+                if (data.codigo_pix) {
+                    document.getElementById('pixCode').textContent = data.codigo_pix;
+                }
+                iniciarTimerPix(data.expira_em);
+                showToast('Novo código PIX gerado');
+            } catch (err) {
+                showToast('Erro de conexão ao renovar PIX');
+                btn.disabled = false;
+            }
+        }
+
+        function conectarSSE() {
+            if (!passageiro || eventSource) return;
+
+            eventSource = new EventSource(`${API_URL}/sse/passageiro/${passageiro.id}`);
+
+            eventSource.addEventListener('motorista_aceitou', (e) => {
+                const data = JSON.parse(e.data);
+                mostrarMotoristaAceito(data);
+            });
+
+            eventSource.addEventListener('corrida_iniciada', (e) => {
+                const data = JSON.parse(e.data);
+                mostrarCorridaIniciada(data);
+            });
+
+            eventSource.addEventListener('localizacao', (e) => {
+                const data = JSON.parse(e.data);
+                atualizarPosicaoMotorista(data);
+            });
+
+            eventSource.addEventListener('corrida_concluida', (e) => {
+                const data = JSON.parse(e.data);
+                mostrarPagamento(data);
+            });
+
+            eventSource.addEventListener('corrida_cancelada', (e) => {
+                showToast('Corrida cancelada pelo motorista');
+                pararTracking();
+                showScreen('homeScreen');
+            });
+
+            eventSource.onerror = () => {
+                console.log('SSE error, reconectando...');
+                setTimeout(conectarSSE, 5000);
+            };
+        }
+
+        function desconectarSSE() {
+            if (eventSource) {
+                eventSource.close();
+                eventSource = null;
+            }
+        }
+
+        async function loginPassageiro() {
+            const telefone = document.getElementById('loginTelefone').value;
+
+            if (!telefone) {
+                showToast('Digite seu telefone');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/passageiros/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ telefone })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showToast(data.erro || 'Erro ao fazer login');
+                    return;
+                }
+
+                passageiro = data.passageiro;
+                localStorage.setItem('passageiro', JSON.stringify(passageiro));
+                document.getElementById('userName').textContent = passageiro.nome;
+                document.getElementById('userRating').textContent = passageiro.avaliacao.toFixed(1);
+                document.getElementById('logoutBtn').style.display = 'block';
+                showScreen('homeScreen');
+                showToast('Login realizado!');
+                conectarSSE();
+            } catch (err) {
+                showToast('Erro de conexão');
+            }
+        }
+
+        async function cadastrarPassageiro() {
+            const nome = document.getElementById('cadNome').value;
+            const telefone = document.getElementById('cadTelefone').value;
+            const email = document.getElementById('cadEmail').value;
+            const cpf = document.getElementById('cadCpf').value;
+
+            if (!nome || !telefone) {
+                showToast('Nome e telefone são obrigatórios');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/passageiros/cadastro`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, telefone, email, cpf })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showToast(data.erro || 'Erro ao cadastrar');
+                    return;
+                }
+
+                passageiro = data.passageiro;
+                localStorage.setItem('passageiro', JSON.stringify(passageiro));
+                document.getElementById('userName').textContent = passageiro.nome;
+                document.getElementById('userRating').textContent = passageiro.avaliacao.toFixed(1);
+                document.getElementById('logoutBtn').style.display = 'block';
+                showScreen('homeScreen');
+                showToast('Cadastro realizado!');
+                conectarSSE();
+            } catch (err) {
+                showToast('Erro de conexão');
+            }
+        }
+
+        function logout() {
+            desconectarSSE();
+            passageiro = null;
+            localStorage.removeItem('passageiro');
+            document.getElementById('logoutBtn').style.display = 'none';
+            showScreen('loginScreen');
+            showToast('Você saiu');
+        }
+
+        function obterLocalizacaoGPS() {
+            document.getElementById('gpsStatus').innerHTML = '<span class="pulse-animation">📡</span> Obtendo sua localização...';
+
+            if (!navigator.geolocation) {
+                showToast('Geolocalização não suportada');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    originLat = position.coords.latitude;
+                    originLng = position.coords.longitude;
+
+                    document.getElementById('gpsStatus').innerHTML = '<span style="color:#22c55e;">✅</span> Localização obtida!';
+
+                    if (map) {
+                        map.setView([originLat, originLng], 16);
+                        if (originMarker) {
+                            map.removeLayer(originMarker);
+                        }
+                        originMarker = L.marker([originLat, originLng], {draggable: true}).addTo(map);
+                        originMarker.bindPopup('Sua localização').openPopup();
+
+                        originMarker.on('dragend', function(e) {
+                            const pos = e.target.getLatLng();
+                            originLat = pos.lat;
+                            originLng = pos.lng;
+                            calculateRoute();
+                        });
+                    }
+
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${originLat}&lon=${originLng}&format=json`)
+                        .then(res => res.json())
+                        .then(data => {
+                            originAddress = data.display_name || `${originLat.toFixed(6)}, ${originLng.toFixed(6)}`;
+                            document.getElementById('origemEndereco').value = originAddress;
+                        })
+                        .catch(() => {
+                            originAddress = `${originLat.toFixed(6)}, ${originLng.toFixed(6)}`;
+                            document.getElementById('origemEndereco').value = originAddress;
+                        });
+                },
+                (error) => {
+                    console.error('Erro GPS:', error);
+                    document.getElementById('gpsStatus').innerHTML = '<span style="color:#ef4444;">❌</span> Não foi possível obter localização';
+                    showToast('Erro ao obter localização. Use o mapa.');
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+            );
+        }
+
+        function initMap() {
+            map = L.map('map').setView([originLat, originLng], 14);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap © CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            originMarker = L.marker([originLat, originLng], {draggable: true}).addTo(map);
+            originMarker.bindPopup('Sua localização').openPopup();
+
+            originMarker.on('dragend', function(e) {
+                const pos = e.target.getLatLng();
+                originLat = pos.lat;
+                originLng = pos.lng;
+                document.getElementById('origemEndereco').value = `${originLat.toFixed(6)}, ${originLng.toFixed(6)}`;
+                calculateRoute();
+            });
+
+            map.on('click', function(e) {
+                destLat = e.latlng.lat;
+                destLng = e.latlng.lng;
+
+                if (!destMarker) {
+                    destMarker = L.marker([destLat, destLng], {draggable: true}).addTo(map);
+                    destMarker.on('dragend', function(ev) {
+                        const pos = ev.target.getLatLng();
+                        destLat = pos.lat;
+                        destLng = pos.lng;
+                        document.getElementById('destinoEndereco').value = `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`;
+                        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${destLat}&lon=${destLng}&format=json`)
+                            .then(r => r.json())
+                            .then(d => {
+                                document.getElementById('destinoEndereco').value = d.display_name || `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`;
+                            })
+                            .catch(() => {});
+                        calculateRoute();
+                    });
+                } else {
+                    destMarker.setLatLng([destLat, destLng]);
+                }
+
+                destMarker.bindPopup('Destino').openPopup();
+                document.getElementById('destinoEndereco').value = `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`;
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${destLat}&lon=${destLng}&format=json`)
+                    .then(r => r.json())
+                    .then(d => {
+                        document.getElementById('destinoEndereco').value = d.display_name || `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`;
+                    })
+                    .catch(() => {});
+                calculateRoute();
+            });
+
+            document.getElementById('origemEndereco').value = originAddress || `${originLat.toFixed(6)}, ${originLng.toFixed(6)}`;
+
+            setTimeout(obterLocalizacaoGPS, 500);
+        }
+
+        async function buscarDestino() {
+            const q = (document.getElementById('destinoEndereco').value || '').trim();
+            if (!q) {
+                showToast('Digite o destino para pesquisar');
+                return;
+            }
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+                const data = await res.json();
+                if (!Array.isArray(data) || data.length === 0) {
+                    showToast('Destino não encontrado');
+                    return;
+                }
+                const lat = parseFloat(data[0].lat);
+                const lon = parseFloat(data[0].lon);
+                if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+                    showToast('Destino inválido');
+                    return;
+                }
+                if (map) {
+                    map.setView([lat, lon], 15);
+                }
+                destLat = lat;
+                destLng = lon;
+                if (!destMarker) {
+                    destMarker = L.marker([destLat, destLng], { draggable: true }).addTo(map);
+                    destMarker.on('dragend', function(ev) {
+                        const pos = ev.target.getLatLng();
+                        destLat = pos.lat;
+                        destLng = pos.lng;
+                        document.getElementById('destinoEndereco').value = `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`;
+                        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${destLat}&lon=${destLng}&format=json`)
+                            .then(r => r.json())
+                            .then(d => {
+                                document.getElementById('destinoEndereco').value = d.display_name || `${destLat.toFixed(6)}, ${destLng.toFixed(6)}`;
+                            })
+                            .catch(() => {});
+                        calculateRoute();
+                    });
+                } else {
+                    destMarker.setLatLng([destLat, destLng]);
+                }
+                destMarker.bindPopup('Destino').openPopup();
+                calculateRoute();
+            } catch (e) {
+                showToast('Erro ao buscar destino');
+            }
+        }
+
+        function selecionarDestinoManual() {
+            showToast('Clique no mapa para marcar o destino');
+            const el = document.getElementById('map');
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function initTrackingMap() {
+            trackingMap = L.map('trackingMap').setView([originLat, originLng], 14);
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                attribution: '© OpenStreetMap © CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(trackingMap);
+        }
+
+        function calculateRoute() {
+            if (destLat === null || destLng === null || !map) return;
+
+            if (routeLine) map.removeLayer(routeLine);
+
+            const point1 = [originLat, originLng];
+            const point2 = [destLat, destLng];
+
+            routeLine = L.polyline([point1, point2], {color: '#1a1a2e', weight: 4}).addTo(map);
+            map.fitBounds(routeLine.getBounds(), {padding: [50, 50]});
+
+            const distance = map.distance(point1, point2) / 1000;
+            const time = Math.round((distance / 30) * 60);
+
+            document.getElementById('distancia').textContent = distance.toFixed(1) + ' km';
+            document.getElementById('tempo').textContent = time + ' min';
+
+            const valorEstimado = 20 + (distance * 5) + (time * 1);
+            document.getElementById('valorCorrida').textContent = 'R$ ' + valorEstimado.toFixed(2).replace('.', ',');
+            document.getElementById('btnSolicitar').disabled = false;
+        }
+
+        async function solicitarCorrida() {
+            if (!passageiro || destLat === null) {
+                showToast('Selecione o destino no mapa');
+                return;
+            }
+
+            document.getElementById('btnSolicitar').disabled = true;
+
+            try {
+                const res = await fetch(`${API_URL}/api/corridas/solicitar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        passageiro_id: passageiro.id,
+                        origem_endereco: document.getElementById('origemEndereco').value || originAddress,
+                        origem_lat: originLat,
+                        origem_lng: originLng,
+                        destino_endereco: document.getElementById('destinoEndereco').value,
+                        destino_lat: destLat,
+                        destino_lng: destLng,
+                        distancia_km: parseFloat(document.getElementById('distancia').textContent),
+                        tempo_minutos: parseInt(document.getElementById('tempo').textContent),
+                        forma_pagamento: document.getElementById('formaPagamento').value
+                    })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showToast(data.erro || 'Erro ao solicitar');
+                    document.getElementById('btnSolicitar').disabled = false;
+                    return;
+                }
+
+                currentCorridaId = data.corrida_id;
+
+                document.getElementById('trackOrigem').textContent = document.getElementById('origemEndereco').value || originAddress;
+                document.getElementById('trackDestino').textContent = document.getElementById('destinoEndereco').value;
+
+                document.getElementById('driverDistance').innerHTML = '<span class="pulse-animation">🔍</span> Procurando motorista...';
+
+                if (trackingMap) {
+                    trackingMap.setView([originLat, originLng], 15);
+                    if (originMarker) trackingMap.removeLayer(originMarker);
+                    originMarker = L.marker([originLat, originLng], {icon: L.divIcon({className: 'passenger-icon', html: '📍', iconSize: [30, 30]})}).addTo(trackingMap);
+                }
+
+                showScreen('trackingScreen');
+                showToast('Corrida solicitada! Aguardando motorista...');
+
+                iniciarPollingMotorista();
+            } catch (err) {
+                showToast('Erro de conexão');
+                document.getElementById('btnSolicitar').disabled = false;
+            }
+        }
+
+        function iniciarPollingMotorista() {
+            if (trackingInterval) clearInterval(trackingInterval);
+
+            trackingInterval = setInterval(async () => {
+                if (!currentCorridaId) {
+                    clearInterval(trackingInterval);
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`${API_URL}/api/corridas/${currentCorridaId}`);
+                    const data = await res.json();
+
+                    if (data.motorista_localizacao && trackingMap) {
+                        atualizarPosicaoMotorista(data.motorista_localizacao);
+                    }
+
+                    if (data.status === 'aceita' && data.motorista_nome && !driverMarker) {
+                        mostrarMotoristaAceito({
+                            motorista_nome: data.motorista_nome,
+                            motorista_telefone: data.motorista_telefone,
+                            veiculo_marca: data.veiculo_marca,
+                            veiculo_modelo: data.veiculo_modelo,
+                            veiculo_placa: data.veiculo_placa,
+                            veiculo_cor: data.veiculo_cor,
+                            avaliacao: data.avaliacao
+                        });
+                    }
+
+                    if (data.status === 'em_andamento' && data.motorista_nome) {
+                        mostrarCorridaIniciada({ corrida_id: data.id });
+                    }
+                } catch (err) {
+                    console.error('Erro polling:', err);
+                }
+            }, 3000);
+        }
+
+        function mostrarMotoristaAceito(data) {
+            document.getElementById('motoristaAceito').style.display = 'block';
+            document.getElementById('corridaIniciada').style.display = 'none';
+
+            document.getElementById('motoristaNome').textContent = data.motorista_nome || '';
+            document.getElementById('motoristaRating').textContent = (data.avaliacao || 5.0).toFixed(1) + ' estrelas';
+            document.getElementById('motoristaVeiculo').textContent = `${data.veiculo_marca || ''} ${data.veiculo_modelo || ''}`;
+            document.getElementById('motoristaPlaca').textContent = data.veiculo_placa || '';
+            document.getElementById('motoristaTelefone').textContent = data.motorista_telefone || '';
+
+            document.getElementById('driverDistance').innerHTML = '<span style="color:#22c55e;">🚗</span> Motorista encontrado!';
+
+            showToast('Motorista a caminho!');
+        }
+
+        function mostrarCorridaIniciada(data) {
+            document.getElementById('motoristaAceito').style.display = 'none';
+            document.getElementById('corridaIniciada').style.display = 'block';
+
+            fetch(`${API_URL}/api/corridas/${currentCorridaId}`)
+                .then(res => res.json())
+                .then(corrida => {
+                    document.getElementById('meMotoristaNome').textContent = corrida.motorista_nome || '';
+                    document.getElementById('meMotoristaVeiculo').textContent = `${corrida.veiculo_marca || ''} ${corrida.veiculo_modelo || ''}`;
+                    document.getElementById('meMotoristaPlaca').textContent = corrida.veiculo_placa || '';
+
+                    document.getElementById('driverDistance').innerHTML = '<span style="color:#22c55e;">🚗</span> Corrida em andamento!';
+                });
+
+            showToast('Corrida iniciada!');
+        }
+
+        function atualizarPosicaoMotorista(data) {
+            if (!trackingMap) return;
+
+            if (driverMarker) {
+                trackingMap.removeLayer(driverMarker);
+            }
+
+            driverMarker = L.marker([data.lat, data.lng], {icon: L.divIcon({className: 'driver-icon', html: '🚗', iconSize: [40, 40]})}).addTo(trackingMap);
+
+            if (originLat && originLng) {
+                const distance = trackingMap.distance([data.lat, data.lng], [originLat, originLng]) / 1000;
+                document.getElementById('driverDistance').innerHTML = `<span style="color:#22c55e;">🚗</span> Motorista a <strong>${distance.toFixed(1)} km</strong> de você`;
+
+                trackingMap.setView([data.lat, data.lng], 15);
+            }
+        }
+
+        function mostrarPagamento(data) {
+            if (trackingInterval) clearInterval(trackingInterval);
+
+            document.getElementById('finalValor').textContent = 'R$ ' + data.valor.toFixed(2).replace('.', ',');
+            const forma = data.forma_pagamento || 'pix';
+            document.getElementById('finalPagamento').textContent = forma === 'pix' ? 'PIX' : 'Dinheiro';
+
+            if (forma === 'pix' && data.codigo_pix) {
+                currentPagamentoId = data.pagamento_id || currentPagamentoId;
+                document.getElementById('pixCode').textContent = data.codigo_pix;
+                document.getElementById('pixSection').style.display = 'block';
+                iniciarTimerPix(data.expira_em);
+            } else {
+                document.getElementById('pixSection').style.display = 'none';
+            }
+
+            currentCorridaId = null;
+            showScreen('pagamentoScreen');
+        }
+
+        function pararTracking() {
+            if (trackingInterval) {
+                clearInterval(trackingInterval);
+                trackingInterval = null;
+            }
+            desconectarSSE();
+        }
+
+        async function cancelarCorrida() {
+            if (!currentCorridaId) return;
+
+            if (!confirm('Tem certeza que deseja cancelar?')) return;
+
+            try {
+                await fetch(`${API_URL}/api/corridas/${currentCorridaId}/cancelar`, { method: 'PUT' });
+                pararTracking();
+                currentCorridaId = null;
+                showToast('Corrida cancelada');
+                showScreen('homeScreen');
+            } catch (err) {
+                showToast('Erro ao cancelar');
+            }
+        }
+
+        async function finalizarCorrida() {
+            if (!currentCorridaId) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/corridas/${currentCorridaId}/finalizar`, { method: 'PUT' });
+                const data = await res.json();
+                pararTracking();
+                mostrarPagamento(data);
+            } catch (err) {
+                showToast('Erro ao finalizar');
+            }
+        }
+
+        function verificarCorridaAtiva() {
+            if (!passageiro) return;
+
+            fetch(`${API_URL}/api/passageiros/${passageiro.id}/corridas`)
+            .then(res => res.json())
+            .then(corridas => {
+                const ativa = corridas.find(c => ['aguardando', 'aceita', 'em_andamento'].includes(c.status));
+
+                if (ativa) {
+                    currentCorridaId = ativa.id;
+                    document.getElementById('corridaAtivaContent').innerHTML = `
+                        <div class="ride-card ${ativa.status}">
+                            <span class="status ${ativa.status}">${ativa.status.replace('_', ' ')}</span>
+                            <div class="ride-details">
+                                <div>📍 De: ${ativa.origem_endereco}</div>
+                                <div>📍 Para: ${ativa.destino_endereco}</div>
+                                <div>💰 Valor: R$ ${ativa.valor.toFixed(2).replace('.', ',')}</div>
+                                <div>📅 ${new Date(ativa.data_solicitacao).toLocaleString('pt-BR')}</div>
+                            </div>
+                            ${ativa.motorista_nome ? `
+                                <div class="motorista-info" style="margin-top:10px;">
+                                    <p><strong>Motorista:</strong> ${ativa.motorista_nome}</p>
+                                    <p><strong>Veículo:</strong> ${ativa.veiculo_marca} ${ativa.veiculo_modelo}</p>
+                                    <p><strong>Placa:</strong> ${ativa.veiculo_placa}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button class="btn btn-primary" onclick="verNoMapa('${ativa.id}')" style="margin-top:10px;">Ver no Mapa</button>
+                        ${ativa.status === 'aguardando' ? '<button class="btn btn-danger" onclick="cancelarCorrida()">Cancelar</button>' : ''}
+                    `;
+                } else {
+                    document.getElementById('corridaAtivaContent').innerHTML = '<p style="text-align:center; color:#666;">Nenhuma corrida ativa</p>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('corridaAtivaContent').innerHTML = '<p style="text-align:center; color:#666;">Erro ao carregar</p>';
+            });
+        }
+
+        function verNoMapa(corridaId) {
+            currentCorridaId = corridaId;
+            showScreen('trackingScreen');
+            iniciarPollingMotorista();
+        }
+
+        async function carregarHistorico() {
+            if (!passageiro) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/passageiros/${passageiro.id}/corridas`);
+                const corridas = await res.json();
+
+                if (corridas.length === 0) {
+                    document.getElementById('historicoList').innerHTML = '<p style="text-align:center; color:#666;">Nenhuma corrida realizada</p>';
+                    return;
+                }
+
+                document.getElementById('historicoList').innerHTML = corridas.map(c => `
+                    <div class="ride-card ${c.status}">
+                        <span class="status ${c.status}">${c.status.replace('_', ' ')}</span>
+                        <div class="ride-details">
+                            <div>📍 De: ${c.origem_endereco}</div>
+                            <div>📍 Para: ${c.destino_endereco}</div>
+                            <div>💰 Valor: R$ ${c.valor.toFixed(2).replace('.', ',')}</div>
+                            <div>📅 ${new Date(c.data_solicitacao).toLocaleString('pt-BR')}</div>
+                            ${c.motorista_nome ? `<div>🚗 Motorista: ${c.motorista_nome}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                document.getElementById('historicoList').innerHTML = '<p style="text-align:center; color:#666;">Erro ao carregar histórico</p>';
+            }
+        }
+
+        function setRating(rating) {
+            selectedRating = rating;
+            document.querySelectorAll('#starsRating .star').forEach((star, i) => {
+                star.classList.toggle('active', i < rating);
+            });
+            document.getElementById('ratingText').textContent = rating + ' ★';
+        }
+
+        async function avaliarEContinuar() {
+            if (!currentCorridaId && !passageiro) {
+                showScreen('homeScreen');
+                return;
+            }
+
+            try {
+                const corridas = await fetch(`${API_URL}/api/passageiros/${passageiro.id}/corridas`).then(r => r.json());
+                const ultima = corridas.find(c => c.status === 'concluida' || c.avaliacao_passageiro);
+
+                if (ultima) {
+                    await fetch(`${API_URL}/api/corridas/${ultima.id}/avaliar`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            avaliacao_passageiro: null,
+                            avaliacao_motorista: selectedRating || 5
+                        })
+                    });
+                }
+            } catch (err) {}
+
+            selectedRating = 0;
+            currentCorridaId = null;
+            showToast('Obrigado!');
+            showScreen('homeScreen');
+            conectarSSE();
+        }
+
+        window.onload = function() {
+            const saved = localStorage.getItem('passageiro');
+            if (saved) {
+                passageiro = JSON.parse(saved);
+                document.getElementById('userName').textContent = passageiro.nome;
+                document.getElementById('userRating').textContent = passageiro.avaliacao.toFixed(1);
+                document.getElementById('logoutBtn').style.display = 'block';
+                showScreen('homeScreen');
+                conectarSSE();
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UBERPORÃ - Tabaporã-MT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg0: #070a14;
+            --bg1: #0b1020;
+            --p1: #ff4fd8;
+            --p2: #7a4dff;
+            --p3: #3aa0ff;
+            --card: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.14);
+            --text: rgba(255,255,255,0.92);
+            --muted: rgba(255,255,255,0.72);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(1200px 420px at 50% -10%, rgba(122,77,255,0.35), rgba(7,10,20,0)) , linear-gradient(135deg, var(--bg0), var(--bg1));
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .header-banner {
+            background: linear-gradient(135deg, rgba(255,79,216,0.22), rgba(122,77,255,0.20), rgba(58,160,255,0.18));
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 14px 26px rgba(0,0,0,0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            color: var(--text);
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo-l {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .logo-l img { width: 86px; height: auto; display:block; }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            margin-top: 100px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 18px 34px rgba(0,0,0,0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: var(--text);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .app-card {
+            background: rgba(255,255,255,0.04);
+            border-radius: 16px;
+            padding: 25px 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.14);
+            box-shadow: 0 14px 22px rgba(0,0,0,0.28);
+        }
+
+        .app-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 18px 30px rgba(0,0,0,0.38);
+            background: rgba(255,255,255,0.06);
+        }
+
+        .app-card .icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .passageiro-card:hover { border-color: rgba(255,79,216,0.75); }
+        .motorista-card:hover { border-color: rgba(58,160,255,0.85); }
+        .admin-card:hover { border-color: rgba(122,77,255,0.85); }
+
+        .footer-banner {
+            background: linear-gradient(135deg, rgba(255,79,216,0.20), rgba(122,77,255,0.18), rgba(58,160,255,0.16));
+            width: 100%;
+            padding: 15px;
+            color: rgba(255,255,255,0.85);
+            text-align: center;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            font-size: 14px;
+            letter-spacing: 1px;
+            border-top: 1px solid rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .status-bar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            border-radius: 50px;
+            margin-bottom: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .btn-start {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 30px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-start:hover {
+            background: #16a34a;
+        }
+
+        .info-box {
+            background: #f8f8f8;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .info-box h3 {
+            color: #f59e0b;
+            margin-bottom: 15px;
+        }
+
+        .info-box ul {
+            list-style: none;
+            color: #666;
+        }
+
+        .info-box li {
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .info-box li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-banner">
+        <div class="header-logo">
+            <div class="logo-l"><img src="/assets/logo-car.svg" alt="UBERPORÃ"></div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>UBERPORÃ</h1>
+        <p class="subtitle">Sistema de Corridas - Unidade Tabaporã-MT</p>
+
+        <div class="status-bar">
+            <div class="status-dot"></div>
+            <span style="color: rgba(255,255,255,0.95);">Servidor Online - Porta 3002</span>
+        </div>
+
+        <a href="http://localhost:3002" class="btn-start">▶ Abrir Sistema</a>
+
+        <div class="apps-grid">
+            <a href="http://localhost:3002/index.html" class="app-card passageiro-card">
+                <div class="icon">👤</div>
+                <h2>App Passageiro</h2>
+                <p>Para passageiros solicitarem corridas, acompanhar e avaliar</p>
+            </a>
+
+            <a href="http://localhost:3002/motorista.html" class="app-card motorista-card">
+                <div class="icon">🚗</div>
+                <h2>App Motorista</h2>
+                <p>Para motoristas aceitarem corridas e fazerem o transporte</p>
+            </a>
+
+            <a href="http://localhost:3002/admin.html" class="app-card admin-card">
+                <div class="icon">📊</div>
+                <h2>Painel Admin</h2>
+                <p>Administração completa: relatórios, configurações e controle</p>
+            </a>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Informações de Acesso</h3>
+            <ul>
+                <li><strong>Admin:</strong> usuário: <code>Admin</code> | senha: <code>99232326</code></li>
+                <li><strong>Passageiro:</strong> Cadastre-se pelo app ou use telefone para login</li>
+                <li><strong>Motorista:</strong> Cadastre-se pelo app com CNH e dados do veículo</li>
+            </ul>
+        </div>
+
+        <div class="info-box" style="margin-top: 20px;">
+            <h3>⚙️ Configurações Padrão</h3>
+            <ul>
+                <li><strong>Tarifa Base:</strong> R$ 20,00</li>
+                <li><strong>Valor por KM:</strong> R$ 5,00</li>
+                <li><strong>Valor por Minuto:</strong> R$ 1,00</li>
+                <li><strong>Zona:</strong> Tabaporã Centro (10km de raio)</li>
+            </ul>
+        </div>
+
+        <div class="footer-banner">
+            UBERPORÃ Tabaporã-MT
+        </div>
+    </div>
+</body>
+</html>

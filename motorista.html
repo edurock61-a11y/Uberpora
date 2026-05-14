@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Motorista - UBERPORÃ</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg0: #070a14;
+            --bg1: #0b1020;
+            --p1: #ff4fd8;
+            --p2: #7a4dff;
+            --p3: #3aa0ff;
+            --card: rgba(255,255,255,0.06);
+            --border: rgba(255,255,255,0.14);
+            --text: rgba(255,255,255,0.92);
+            --muted: rgba(255,255,255,0.72);
+        }
+
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: radial-gradient(900px 380px at 50% -10%, rgba(122,77,255,0.35), rgba(7,10,20,0)) , linear-gradient(135deg, var(--bg0), var(--bg1)); min-height: 100vh; color: var(--text); }
+        .container { max-width: 500px; margin: 0 auto; min-height: 100vh; background: rgba(255,255,255,0.02); }
+        .header { background: linear-gradient(135deg, rgba(255,79,216,0.22), rgba(122,77,255,0.20), rgba(58,160,255,0.18)); color: var(--text); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.12); box-shadow: 0 14px 26px rgba(0,0,0,0.35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .header-logo-small { display: flex; align-items: center; font-weight: bold; font-size: 16px; letter-spacing: 1px; }
+        .logo-l-small { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; margin-right: 8px; border-radius: 8px; overflow: hidden; }
+        .logo-l-small img { width: 54px; height: auto; display:block; }
+        .footer-laura { color: rgba(255,255,255,0.75); padding: 10px; text-align: center; font-size: 12px; letter-spacing: 1px; width: 100%; }
+        .header h1 { font-size: 18px; }
+        .header button { background: transparent; border: none; color: var(--text); font-size: 14px; cursor: pointer; }
+        .screen { display: none; padding: 20px; min-height: calc(100vh - 60px); }
+        .screen.active { display: block; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; color: var(--muted); font-size: 14px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px; font-size: 16px; background: rgba(7,10,20,0.55); color: var(--text); }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+        .btn-primary { background: linear-gradient(135deg, var(--p1), var(--p2), var(--p3)); color: #0b1020; }
+        .btn-secondary { background: rgba(255,255,255,0.10); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+        .btn-success { background: #22c55e; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .tabs { display: flex; border-bottom: 1px solid rgba(255,255,255,0.12); margin-bottom: 20px; }
+        .tab { flex: 1; padding: 12px; text-align: center; background: transparent; border: none; font-size: 14px; cursor: pointer; color: var(--muted); }
+        .tab.active { color: var(--text); border-bottom: 2px solid rgba(58,160,255,0.9); }
+        .card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; margin-bottom: 15px; }
+        .card h3 { font-size: 16px; margin-bottom: 10px; color: var(--text); }
+        .card p { margin-bottom: 5px; font-size: 14px; color: var(--muted); }
+        .card p strong { color: var(--text); }
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .status.disponivel { background: #dcfce7; color: #16a34a; }
+        .status.ocupado { background: #fef3c7; color: #d97706; }
+        .status.inativo { background: #fee2e2; color: #dc2626; }
+        .status-badge.disponivel { background: #dcfce7; color: #16a34a; }
+        .status-badge.ocupado { background: #fef3c7; color: #d97706; }
+        .status-badge.inativo { background: #fee2e2; color: #dc2626; }
+        .info-card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; margin-bottom: 15px; text-align: center; }
+        .info-card h3 { font-size: 14px; color: var(--muted); margin-bottom: 5px; }
+        .info-card p { font-size: 24px; font-weight: 700; color: var(--text); }
+        .ride-card { background: var(--card); border: 1px solid var(--border); padding: 15px; border-radius: 12px; margin-bottom: 10px; border-left: 4px solid rgba(58,160,255,0.85); }
+        .ride-card.aguardando { border-left-color: #f59e0b; }
+        .ride-card.aceita { border-left-color: #22c55e; }
+        .ride-card.em_andamento { border-left-color: #3b82f6; }
+        .ride-card.concluida { border-left-color: #3b82f6; }
+        .ride-card.cancelada { border-left-color: #ef4444; }
+        .ride-card .status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+        .status.aguardando { background: #fef3c7; color: #d97706; }
+        .status.aceita { background: #dcfce7; color: #16a34a; }
+        .status.em_andamento { background: #dbeafe; color: #2563eb; }
+        .status.concluida { background: #e0e7ff; color: #4f46e5; }
+        .status.cancelada { background: #fee2e2; color: #dc2626; }
+        .ride-details { margin-top: 10px; font-size: 14px; color: var(--muted); }
+        .ride-details div { margin-bottom: 5px; }
+        .passageiro-info { background: #1a1a2e; color: white; padding: 15px; border-radius: 8px; margin-top: 15px; }
+        .passageiro-info h4 { margin-bottom: 10px; }
+        .passageiro-info p { margin-bottom: 5px; font-size: 14px; color: rgba(255,255,255,0.9); }
+        .pix-code { background: rgba(7,10,20,0.55); border: 1px solid rgba(255,255,255,0.14); padding: 15px; border-radius: 12px; text-align: center; margin-top: 15px; }
+        .pix-code .code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); padding: 10px; border-radius: 8px; word-break: break-all; margin-top: 10px; color: var(--text); }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 12px 24px; border-radius: 8px; z-index: 1000; animation: slideUp 0.3s ease; }
+        @keyframes slideUp { from { bottom: -50px; opacity: 0; } to { bottom: 20px; opacity: 1; } }
+        .link { color: rgba(58,160,255,0.95); text-align: center; display: block; margin-top: 15px; cursor: pointer; text-decoration: underline; }
+        .loading { text-align: center; padding: 40px; color: var(--muted); }
+        .success-icon { font-size: 60px; text-align: center; margin-bottom: 20px; }
+        .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; }
+        .menu-item { background: var(--card); border: 1px solid var(--border); padding: 20px; border-radius: 14px; text-align: center; cursor: pointer; transition: transform 0.2s; }
+        .menu-item:hover { transform: scale(1.02); }
+        .menu-item .icon { font-size: 30px; margin-bottom: 10px; }
+        .menu-item h3 { font-size: 14px; color: var(--text); }
+        .elegant-divider { text-align: center; margin: 20px 0; position: relative; }
+        .elegant-divider::before, .elegant-divider::after { content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: rgba(255,255,255,0.16); }
+        .elegant-divider::before { left: 0; }
+        .elegant-divider::after { right: 0; }
+        .elegant-divider span { background: rgba(7,10,20,0.75); padding: 0 15px; color: rgba(255,255,255,0.55); font-size: 12px; border: 1px solid rgba(255,255,255,0.10); border-radius: 999px; }
+        .rating-section { margin-top: 15px; text-align: center; }
+        .stars { font-size: 30px; cursor: pointer; }
+        .star { color: #ddd; }
+        .star.active { color: #fbbf24; }
+        .gps-status { font-size: 12px; margin-bottom: 10px; }
+        .gps-status.ativo { color: #22c55e; }
+        .gps-status.inativo { color: #ef4444; }
+        .tracking-indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+        .tracking-indicator.ativo { background: #22c55e; animation: pulse 1s infinite; }
+        .tracking-indicator.inativo { background: #ef4444; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        #driverMap { height: 250px; border-radius: 12px; margin-bottom: 15px; }
+        .location-update { font-size: 12px; color: #888; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo-small">
+                <div class="logo-l-small"><img src="/assets/logo-car.svg" alt="UBERPORÃ"></div>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button onclick="configurarServidor()" id="configBtn">Servidor</button>
+                <button onclick="logout()" id="logoutBtn" style="display:none;">Sair</button>
+            </div>
+        </div>
+
+        <div id="loginScreen" class="screen active">
+            <div style="text-align:center; margin-bottom:30px; padding-top:20px;">
+                <h2 style="font-size:24px; color:rgba(255,255,255,0.92);">Área do Motorista</h2>
+                <p style="color:rgba(255,255,255,0.72); margin-top:5px;">Tabaporã - MT</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('login')">Entrar</button>
+                <button class="tab" onclick="showTab('cadastro')">Cadastrar</button>
+            </div>
+
+            <div id="loginTab">
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text" id="loginCpf" placeholder="xxx.xxx.xxx-xx">
+                </div>
+                <button class="btn btn-primary" onclick="loginMotorista()">Entrar</button>
+            </div>
+
+            <div id="cadastroTab" style="display:none;">
+                <div class="form-group"><label>Nome completo *</label><input type="text" id="cadNome" placeholder="Seu nome"></div>
+                <div class="form-group"><label>Telefone *</label><input type="tel" id="cadTelefone" placeholder="(xx) xxxxx-xxxx"></div>
+                <div class="form-group"><label>CPF *</label><input type="text" id="cadCpf" placeholder="xxx.xxx.xxx-xx"></div>
+                <div class="form-group"><label>CNH *</label><input type="text" id="cadCnh" placeholder="Número da CNH"></div>
+                <div class="form-group"><label>Foto da CNH *</label><input type="file" id="cadCnhFoto" accept="image/*"></div>
+                <div class="elegant-divider"><span>Veículo</span></div>
+                <div class="form-group"><label>Marca *</label><input type="text" id="cadMarca" placeholder="Ex: Toyota"></div>
+                <div class="form-group"><label>Modelo *</label><input type="text" id="cadModelo" placeholder="Ex: Etios"></div>
+                <div class="form-group"><label>Placa *</label><input type="text" id="cadPlaca" placeholder="Ex: ABC-1234"></div>
+                <div class="form-group"><label>Cor *</label><input type="text" id="cadCor" placeholder="Ex: Prata"></div>
+                <div class="form-group"><label>Ano</label><input type="text" id="cadAno" placeholder="Ex: 2020"></div>
+                <div class="form-group"><label>Foto do carro *</label><input type="file" id="cadCarroFoto" accept="image/*"></div>
+                <button class="btn btn-primary" onclick="cadastrarMotorista()">Cadastrar</button>
+            </div>
+        </div>
+
+        <div id="homeScreen" class="screen">
+            <div style="text-align:center; margin-bottom:20px;">
+                <p style="color:#666; font-size:14px;">Olá, <strong id="userName">Motorista</strong></p>
+                <p style="color:#22c55e; font-size:12px;">⭐ Sua avaliação: <span id="userRating">5.0</span></p>
+                <p style="margin-top:5px;">Status: <span class="status-badge disponivel" id="userStatus">disponivel</span></p>
+            </div>
+
+            <div id="gpsStatus" class="gps-status gps-status.inativo">
+                <span class="tracking-indicator inativo" id="gpsIndicator"></span>
+                <span id="gpsText">GPS Inativo</span>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-item" onclick="showScreen('corridasScreen')">
+                    <div class="icon">📋</div>
+                    <h3>Corridas</h3>
+                </div>
+                <div class="menu-item" onclick="showScreen('historicoScreen')">
+                    <div class="icon">📜</div>
+                    <h3>Histórico</h3>
+                </div>
+                <div class="menu-item" onclick="showScreen('statusScreen')">
+                    <div class="icon">🔄</div>
+                    <h3>Status</h3>
+                </div>
+                <div class="menu-item" onclick="logout()">
+                    <div class="icon">🚪</div>
+                    <h3>Sair</h3>
+                </div>
+            </div>
+        </div>
+
+        <div id="corridasScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-bottom:15px;">← Voltar</button>
+
+            <h2 style="margin-bottom:15px;">Corridas Disponíveis</h2>
+
+            <div id="corridasList"><div class="loading">Procurando corridas...</div></div>
+
+            <div id="corridaAtualContent" style="display:none; margin-top:20px;">
+                <h3 style="margin-bottom:10px;">Corrida Atual</h3>
+                <div id="corridaAtual"></div>
+            </div>
+        </div>
+
+        <div id="aceitarCorridaScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('corridasScreen')" style="margin-bottom:15px;">← Voltar</button>
+            <h2 style="margin-bottom:15px;">Detalhes da Corrida</h2>
+            <div id="detalhesCorrida"></div>
+        </div>
+
+        <div id="historicoScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-bottom:15px;">← Voltar</button>
+            <h2 style="margin-bottom:15px;">Histórico de Corridas</h2>
+            <div id="historicoList"></div>
+        </div>
+
+        <div id="statusScreen" class="screen">
+            <button class="btn btn-secondary" onclick="showScreen('homeScreen')" style="margin-bottom:15px;">← Voltar</button>
+            <h2 style="margin-bottom:15px;">Alterar Status</h2>
+            <div class="card">
+                <p style="text-align:center; margin-bottom:15px;">Status atual: <strong id="currentStatus">disponivel</strong></p>
+                <button class="btn btn-success" onclick="alterarStatus('disponivel')" style="margin-bottom:10px;">🟢 Disponível</button>
+                <button class="btn btn-warning" onclick="alterarStatus('inativo')" style="margin-bottom:10px;">🔴 Indisponível</button>
+            </div>
+            <div class="info-card">
+                <h3>Resumo do Dia</h3>
+                <p id="corridasHoje">0</p>
+                <p style="font-size:14px; color:#666;">corridas realizadas</p>
+            </div>
+        </div>
+
+        <div id="corridaEmAndamentoScreen" class="screen">
+            <div style="text-align:center;">
+                <h2 style="margin-bottom:20px;">🚗 Corrida em Andamento</h2>
+
+                <div id="driverMap"></div>
+                <div class="location-update" id="locationUpdate">📍 Enviando localização...</div>
+
+                <div class="passageiro-info">
+                    <h4>👤 Passageiro</h4>
+                    <p><strong id="passageiroNome"></strong></p>
+                    <p>📱 <span id="passageiroTelefone"></span></p>
+                </div>
+
+                <div class="card" style="margin-top:15px; text-align:left;">
+                    <p>📍 <strong>Origem:</strong> <span id="corridaOrigem"></span></p>
+                    <p>📍 <strong>Destino:</strong> <span id="corridaDestino"></span></p>
+                    <p>💰 <strong>Valor:</strong> <span id="corridaValor"></span></p>
+                </div>
+
+                <button class="btn btn-success" onclick="iniciarCorrida()" id="btnIniciar" style="margin-top:15px;">🚗 Iniciar Corrida</button>
+                <button class="btn btn-primary" onclick="finalizarCorrida()" id="btnFinalizar" style="display:none; margin-top:15px;">✅ Finalizar Corrida</button>
+                <button class="btn btn-danger" onclick="cancelarCorrida()" style="margin-top:15px;">❌ Cancelar</button>
+            </div>
+        </div>
+
+        <div id="pagamentoScreen" class="screen">
+            <div style="text-align:center;">
+                <div class="success-icon">✅</div>
+                <h2>Corrida Concluída!</h2>
+                <div class="card" style="margin-top:20px; text-align:left;">
+                    <p>💰 <strong>Valor:</strong> <span id="finalValor"></span></p>
+                </div>
+                <div id="pixSection" style="display:none;">
+                    <div class="pix-code">
+                        <h3>Código PIX para receber</h3>
+                        <div class="code" id="pixCode"></div>
+                    </div>
+                </div>
+                <div class="rating-section">
+                    <h3>Avalie o passageiro</h3>
+                    <div class="stars" id="starsRating">
+                        <span class="star" onclick="setRating(1)">★</span>
+                        <span class="star" onclick="setRating(2)">★</span>
+                        <span class="star" onclick="setRating(3)">★</span>
+                        <span class="star" onclick="setRating(4)">★</span>
+                        <span class="star" onclick="setRating(5)">★</span>
+                    </div>
+                    <p style="margin-top:10px; color:#666;" id="ratingText">Toque para avaliar</p>
+                </div>
+                <button class="btn btn-primary" onclick="avaliarEContinuar()" style="margin-top:20px;">Confirmar e Voltar</button>
+            </div>
+        </div>
+
+        <div class="footer-laura">
+            UBERPORÃ - Tabaporã-MT
+        </div>
+    </div>
+
+    <script>
+        function getBaseUrl() {
+            const saved = localStorage.getItem('CORRIDAUBER_BASE_URL');
+            if (saved && saved.trim()) return saved.trim().replace(/\/+$/, '');
+            if (location && location.origin && location.origin !== 'null') return location.origin;
+            return 'http://SEU_IP:3002';
+        }
+
+        function configurarServidor() {
+            const atual = localStorage.getItem('CORRIDAUBER_BASE_URL') || '';
+            const novo = prompt('URL do servidor (ex: http://192.168.0.50:3002)', atual || 'http://');
+            if (!novo) return;
+            localStorage.setItem('CORRIDAUBER_BASE_URL', novo.trim().replace(/\/+$/, ''));
+            location.reload();
+        }
+
+        const API_URL = getBaseUrl();
+        let motorista = null;
+        let currentCorridaId = null;
+        let selectedRating = 0;
+        let pollingInterval = null;
+        let locationInterval = null;
+        let driverMap = null;
+        let driverMarker = null;
+        let driverLat = null;
+        let driverLng = null;
+
+        function showTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('loginTab').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('cadastroTab').style.display = tab === 'cadastro' ? 'block' : 'none';
+            if (tab === 'login') document.querySelectorAll('.tab')[0].classList.add('active');
+            else document.querySelectorAll('.tab')[1].classList.add('active');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            if (screenId === 'corridasScreen') carregarCorridasPendentes();
+            if (screenId === 'historicoScreen') carregarHistorico();
+            if (screenId === 'statusScreen') {
+                document.getElementById('currentStatus').textContent = motorista?.status || 'disponivel';
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function iniciarGPS() {
+            if (!navigator.geolocation) {
+                showToast('GPS não suportado');
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    driverLat = position.coords.latitude;
+                    driverLng = position.coords.longitude;
+                    atualizarLocalizacao();
+                },
+                (error) => console.error('Erro GPS:', error),
+                { enableHighAccuracy: true }
+            );
+
+            if (locationInterval) clearInterval(locationInterval);
+            locationInterval = setInterval(() => {
+                if (motorista && motorista.status === 'ocupado' && currentCorridaId) {
+                    navigator.geolocation.getCurrentPosition(
+                        (position) => {
+                            driverLat = position.coords.latitude;
+                            driverLng = position.coords.longitude;
+                            atualizarLocalizacao();
+                            if (driverMap) {
+                                driverMap.setView([driverLat, driverLng], 16);
+                                if (driverMarker) driverMap.removeLayer(driverMarker);
+                                driverMarker = L.marker([driverLat, driverLng]).addTo(driverMap);
+                            }
+                        },
+                        (error) => console.error('Erro GPS:', error),
+                        { enableHighAccuracy: true }
+                    );
+                }
+            }, 5000);
+
+            document.getElementById('gpsIndicator').className = 'tracking-indicator ativo';
+            document.getElementById('gpsText').textContent = 'GPS Ativo - Enviando localização';
+            document.getElementById('gpsStatus').className = 'gps-status gps-status.ativo';
+        }
+
+        function pararGPS() {
+            if (locationInterval) {
+                clearInterval(locationInterval);
+                locationInterval = null;
+            }
+            document.getElementById('gpsIndicator').className = 'tracking-indicator inativo';
+            document.getElementById('gpsText').textContent = 'GPS Inativo';
+            document.getElementById('gpsStatus').className = 'gps-status gps-status.inativo';
+        }
+
+        async function atualizarLocalizacao() {
+            if (!motorista || !driverLat || !driverLng) return;
+
+            try {
+                await fetch(`${API_URL}/api/motoristas/${motorista.id}/localizacao`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat: driverLat, lng: driverLng })
+                });
+                document.getElementById('locationUpdate').textContent = `📍 Última atualização: ${new Date().toLocaleTimeString('pt-BR')}`;
+            } catch (err) {
+                console.error('Erro ao enviar localização');
+            }
+        }
+
+        async function loginMotorista() {
+            const cpf = document.getElementById('loginCpf').value;
+            if (!cpf) { showToast('Digite seu CPF'); return; }
+
+            try {
+                const res = await fetch(`${API_URL}/api/motoristas/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cpf })
+                });
+                const data = await res.json();
+                if (!res.ok) { showToast(data.erro || 'Erro ao fazer login'); return; }
+
+                motorista = data.motorista;
+                localStorage.setItem('motorista', JSON.stringify(motorista));
+                document.getElementById('userName').textContent = motorista.nome;
+                document.getElementById('userRating').textContent = motorista.avaliacao.toFixed(1);
+                document.getElementById('userStatus').textContent = motorista.status;
+                document.getElementById('userStatus').className = 'status-badge ' + motorista.status;
+                document.getElementById('logoutBtn').style.display = 'block';
+                showScreen('homeScreen');
+                showToast('Login realizado!');
+
+                if (motorista.status === 'disponivel') {
+                    iniciarGPS();
+                    iniciarPolling();
+                }
+            } catch (err) { showToast('Erro de conexão'); }
+        }
+
+        async function cadastrarMotorista() {
+            const campos = {
+                nome: document.getElementById('cadNome').value,
+                telefone: document.getElementById('cadTelefone').value,
+                cpf: document.getElementById('cadCpf').value,
+                cnh: document.getElementById('cadCnh').value,
+                veiculo_marca: document.getElementById('cadMarca').value,
+                veiculo_modelo: document.getElementById('cadModelo').value,
+                veiculo_placa: document.getElementById('cadPlaca').value,
+                veiculo_cor: document.getElementById('cadCor').value,
+                veiculo_ano: document.getElementById('cadAno').value
+            };
+
+            for (const [key, value] of Object.entries(campos)) {
+                if (key !== 'veiculo_ano' && !value) { showToast('Preencha todos os campos obrigatórios'); return; }
+            }
+
+            try {
+                const cnhFile = document.getElementById('cadCnhFoto').files[0];
+                const carroFile = document.getElementById('cadCarroFoto').files[0];
+                if (!cnhFile || !carroFile) { showToast('Envie as fotos (CNH e carro)'); return; }
+
+                const cnh_foto = await fileToDataUrl(cnhFile);
+                const carro_foto = await fileToDataUrl(carroFile);
+
+                const res = await fetch(`${API_URL}/api/motoristas/cadastro`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...campos, cnh_foto, carro_foto })
+                });
+                const data = await res.json();
+                if (!res.ok) { showToast(data.erro || 'Erro ao cadastrar'); return; }
+
+                document.getElementById('cadNome').value = '';
+                document.getElementById('cadTelefone').value = '';
+                document.getElementById('cadCpf').value = '';
+                document.getElementById('cadCnh').value = '';
+                document.getElementById('cadMarca').value = '';
+                document.getElementById('cadModelo').value = '';
+                document.getElementById('cadPlaca').value = '';
+                document.getElementById('cadCor').value = '';
+                document.getElementById('cadAno').value = '';
+                document.getElementById('cadCnhFoto').value = '';
+                document.getElementById('cadCarroFoto').value = '';
+                showTab('login');
+                showToast('Cadastro enviado para análise. Aguarde aprovação do Admin.');
+            } catch (err) { showToast('Erro de conexão'); }
+        }
+
+        function fileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(new Error('Falha ao ler arquivo'));
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function logout() {
+            pararGPS();
+            pararPolling();
+            motorista = null;
+            localStorage.removeItem('motorista');
+            document.getElementById('logoutBtn').style.display = 'none';
+            showScreen('loginScreen');
+            showToast('Você saiu');
+        }
+
+        function iniciarPolling() {
+            if (pollingInterval) return;
+            pollingInterval = setInterval(carregarCorridasPendentes, 5000);
+        }
+
+        function pararPolling() {
+            if (pollingInterval) { clearInterval(pollingInterval); pollingInterval = null; }
+        }
+
+        async function carregarCorridasPendentes() {
+            if (!motorista || motorista.status !== 'disponivel') {
+                document.getElementById('corridasList').innerHTML = '<p style="text-align:center; color:#666;">Você não está disponível para receber corridas</p>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/api/corridas/aguardando`);
+                const corridas = await res.json();
+
+                if (corridas.length === 0) {
+                    document.getElementById('corridasList').innerHTML = '<p style="text-align:center; color:#666;">Nenhuma corrida pendente no momento</p>';
+                    return;
+                }
+
+                document.getElementById('corridasList').innerHTML = corridas.map(c => `
+                    <div class="ride-card aguardando">
+                        <div class="ride-details">
+                            <div>👤 Passageiro: ${c.passageiro_nome}</div>
+                            <div>📍 De: ${c.origem_endereco}</div>
+                            <div>📍 Para: ${c.destino_endereco}</div>
+                            <div>💰 Valor: R$ ${c.valor.toFixed(2).replace('.', ',')}</div>
+                            <div>⏱️ Distância: ${c.distancia_km.toFixed(1)} km</div>
+                        </div>
+                        <button class="btn btn-success" onclick="verDetalhesCorrida('${c.id}')" style="margin-top:10px;">Ver Detalhes</button>
+                    </div>
+                `).join('');
+
+                const resAtivas = await fetch(`${API_URL}/api/corridas/ativas`);
+                const ativas = await resAtivas.json();
+                const minhaAtiva = ativas.find(c => c.motorista_id === motorista?.id);
+
+                if (minhaAtiva) {
+                    currentCorridaId = minhaAtiva.id;
+                    document.getElementById('corridaAtualContent').style.display = 'block';
+                    document.getElementById('corridaAtual').innerHTML = `
+                        <div class="ride-card ${minhaAtiva.status}">
+                            <span class="status ${minhaAtiva.status}">${minhaAtiva.status.replace('_', ' ')}</span>
+                            <div class="ride-details">
+                                <div>👤 Passageiro: ${minhaAtiva.passageiro_nome}</div>
+                                <div>📍 Destino: ${minhaAtiva.destino_endereco}</div>
+                                <div>💰 Valor: R$ ${minhaAtiva.valor.toFixed(2).replace('.', ',')}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('corridaAtualContent').style.display = 'none';
+                }
+            } catch (err) { console.error('Erro ao carregar corridas'); }
+        }
+
+        async function verDetalhesCorrida(corridaId) {
+            try {
+                const res = await fetch(`${API_URL}/api/corridas/aguardando`);
+                const corridas = await res.json();
+                const corrida = corridas.find(c => c.id === corridaId);
+
+                if (!corrida) { showToast('Corrida não disponível'); return; }
+
+                document.getElementById('detalhesCorrida').innerHTML = `
+                    <div class="card">
+                        <h3>👤 Passageiro</h3>
+                        <p><strong>${corrida.passageiro_nome}</strong></p>
+                        <p>📱 ${corrida.passageiro_telefone}</p>
+                    </div>
+                    <div class="card">
+                        <h3>📍 Trajeto</h3>
+                        <p><strong>Origem:</strong> ${corrida.origem_endereco}</p>
+                        <p><strong>Destino:</strong> ${corrida.destino_endereco}</p>
+                    </div>
+                    <div class="card" style="background:#1a1a2e; color:white;">
+                        <h3 style="color:rgba(255,255,255,0.7);">💰 Valor da Corrida</h3>
+                        <p style="font-size:28px;">R$ ${corrida.valor.toFixed(2).replace('.', ',')}</p>
+                    </div>
+                    <button class="btn btn-success" onclick="aceitarCorrida('${corridaId}')" style="margin-top:15px;">✅ Aceitar Corrida</button>
+                `;
+                showScreen('aceitarCorridaScreen');
+            } catch (err) { showToast('Erro ao carregar detalhes'); }
+        }
+
+        async function aceitarCorrida(corridaId) {
+            if (!motorista) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/corridas/${corridaId}/aceitar`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ motorista_id: motorista.id })
+                });
+
+                const data = await res.json();
+                if (!res.ok) { showToast(data.erro || 'Erro ao aceitar'); return; }
+
+                currentCorridaId = corridaId;
+                pararPolling();
+
+                motorista.status = 'ocupado';
+                localStorage.setItem('motorista', JSON.stringify(motorista));
+                document.getElementById('userStatus').textContent = motorista.status;
+                document.getElementById('userStatus').className = 'status-badge ' + motorista.status;
+
+                const corrida = data.corrida;
+                document.getElementById('passageiroNome').textContent = corrida.passageiro_nome || '';
+                document.getElementById('passageiroTelefone').textContent = corrida.passageiro_telefone || '';
+                document.getElementById('corridaOrigem').textContent = corrida.origem_endereco || '';
+                document.getElementById('corridaDestino').textContent = corrida.destino_endereco || '';
+                document.getElementById('corridaValor').textContent = 'R$ ' + (corrida.valor || 0).toFixed(2).replace('.', ',');
+
+                document.getElementById('btnIniciar').style.display = 'block';
+                document.getElementById('btnFinalizar').style.display = 'none';
+
+                iniciarGPS();
+
+                if (!driverMap) {
+                    driverMap = L.map('driverMap').setView([driverLat || -11.5257, driverLng || -56.7619], 14);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(driverMap);
+                } else {
+                    driverMap.invalidateSize();
+                }
+
+                showScreen('corridaEmAndamentoScreen');
+                showToast('Corrida aceita!');
+            } catch (err) { showToast('Erro de conexão'); }
+        }
+
+        async function iniciarCorrida() {
+            if (!currentCorridaId) return;
+
+            try {
+                await fetch(`${API_URL}/api/corridas/${currentCorridaId}/iniciar`, { method: 'PUT' });
+                document.getElementById('btnIniciar').style.display = 'none';
+                document.getElementById('btnFinalizar').style.display = 'block';
+                showToast('Corrida iniciada!');
+            } catch (err) { showToast('Erro ao iniciar'); }
+        }
+
+        async function finalizarCorrida() {
+            if (!currentCorridaId) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/corridas/${currentCorridaId}/finalizar`, { method: 'PUT' });
+                const data = await res.json();
+
+                if (!res.ok) { showToast(data.erro || 'Erro ao finalizar'); return; }
+
+                document.getElementById('finalValor').textContent = 'R$ ' + data.valor.toFixed(2).replace('.', ',');
+
+                if (data.codigo_pix) {
+                    document.getElementById('pixCode').textContent = data.codigo_pix;
+                    document.getElementById('pixSection').style.display = 'block';
+                }
+
+                currentCorridaId = null;
+                pararGPS();
+                showScreen('pagamentoScreen');
+            } catch (err) { showToast('Erro ao finalizar'); }
+        }
+
+        async function cancelarCorrida() {
+            if (!currentCorridaId) return;
+            if (!confirm('Tem certeza que deseja cancelar esta corrida?')) return;
+
+            try {
+                await fetch(`${API_URL}/api/corridas/${currentCorridaId}/cancelar`, { method: 'PUT' });
+                currentCorridaId = null;
+                pararGPS();
+                showToast('Corrida cancelada');
+                showScreen('corridasScreen');
+                if (motorista?.status === 'disponivel') {
+                    iniciarPolling();
+                    iniciarGPS();
+                }
+            } catch (err) { showToast('Erro ao cancelar'); }
+        }
+
+        async function carregarHistorico() {
+            if (!motorista) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/motoristas/${motorista.id}/corridas`);
+                const corridas = await res.json();
+
+                if (corridas.length === 0) {
+                    document.getElementById('historicoList').innerHTML = '<p style="text-align:center; color:#666;">Nenhuma corrida realizada</p>';
+                    return;
+                }
+
+                document.getElementById('historicoList').innerHTML = corridas.map(c => `
+                    <div class="ride-card ${c.status}">
+                        <span class="status ${c.status}">${c.status.replace('_', ' ')}</span>
+                        <div class="ride-details">
+                            <div>👤 Passageiro: ${c.passageiro_nome}</div>
+                            <div>📍 De: ${c.origem_endereco}</div>
+                            <div>📍 Para: ${c.destino_endereco}</div>
+                            <div>💰 Valor: R$ ${c.valor.toFixed(2).replace('.', ',')}</div>
+                            <div>📅 ${new Date(c.data_solicitacao).toLocaleString('pt-BR')}</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) { document.getElementById('historicoList').innerHTML = '<p style="text-align:center; color:#666;">Erro ao carregar histórico</p>'; }
+        }
+
+        async function alterarStatus(novoStatus) {
+            if (!motorista) return;
+
+            try {
+                const res = await fetch(`${API_URL}/api/motoristas/${motorista.id}/status`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: novoStatus })
+                });
+
+                if (!res.ok) { showToast('Erro ao alterar status'); return; }
+
+                motorista.status = novoStatus;
+                localStorage.setItem('motorista', JSON.stringify(motorista));
+                document.getElementById('userStatus').textContent = novoStatus;
+                document.getElementById('userStatus').className = 'status-badge ' + novoStatus;
+                document.getElementById('currentStatus').textContent = novoStatus;
+
+                if (novoStatus === 'disponivel') {
+                    iniciarGPS();
+                    iniciarPolling();
+                    showToast('Você está disponível para corridas');
+                } else {
+                    pararGPS();
+                    pararPolling();
+                    showToast('Você está indisponível');
+                }
+            } catch (err) { showToast('Erro de conexão'); }
+        }
+
+        function setRating(rating) {
+            selectedRating = rating;
+            document.querySelectorAll('#starsRating .star').forEach((star, i) => star.classList.toggle('active', i < rating));
+            document.getElementById('ratingText').textContent = rating + ' ★';
+        }
+
+        async function avaliarEContinuar() {
+            if (currentCorridaId) {
+                try {
+                    await fetch(`${API_URL}/api/corridas/${currentCorridaId}/avaliar`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ avaliacao_passageiro: selectedRating || 5, avaliacao_motorista: null })
+                    });
+                } catch (err) {}
+            }
+
+            currentCorridaId = null;
+            selectedRating = 0;
+            showToast('Obrigado!');
+            showScreen('homeScreen');
+
+            if (motorista?.status === 'disponivel') {
+                iniciarPolling();
+                iniciarGPS();
+            }
+        }
+
+        window.onload = function() {
+            const saved = localStorage.getItem('motorista');
+            if (saved) {
+                motorista = JSON.parse(saved);
+                document.getElementById('userName').textContent = motorista.nome;
+                document.getElementById('userRating').textContent = motorista.avaliacao.toFixed(1);
+                document.getElementById('userStatus').textContent = motorista.status;
+                document.getElementById('userStatus').className = 'status-badge ' + motorista.status;
+                document.getElementById('logoutBtn').style.display = 'block';
+                showScreen('homeScreen');
+
+                if (motorista.status === 'disponivel') {
+                    iniciarGPS();
+                    iniciarPolling();
+                }
+            }
+        };
+    </script>
+</body>
+</html>
